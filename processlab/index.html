@@ -1,0 +1,782 @@
+<!DOCTYPE html>
+<html lang="en">
+ <head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width,initial-scale=1" name="viewport"/>
+  <title>
+   ProcessLab
+  </title>
+  <style>
+       * {
+        box-sizing: border-box;
+    }
+
+    :root {
+        color-scheme: dark;
+        --bg: #0b1020;
+        --panel: #141c2f;
+        --line: #2a3650;
+        --text: #e8effb;
+        --muted: #9baac2;
+        --accent: #69e1c2;
+    }
+
+    body {
+        margin: 0;
+        background: radial-gradient(ellipse at top,#17243c 0%,var(--bg) 55%);
+        color: var(--text);
+        font: 15px/1.55 system-ui,sans-serif;
+        min-height: 100vh;
+    }
+
+    main {
+        max-width: 1120px;
+        margin: auto;
+        padding: 32px 22px 48px;
+    }
+
+    header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 28px;
+    }
+
+    h1 {
+        font-size: clamp(30px,5vw,46px);
+        line-height: 1.1;
+        margin: 4px 0 10px;
+        letter-spacing: -1.5px;
+    }
+
+    h2 {
+        font-size: 18px;
+        margin: 0 0 15px;
+    }
+
+    p {
+        margin: 0;
+        color: var(--muted);
+    }
+
+    .eyebrow {
+        font-size: 11px;
+        letter-spacing: 2px;
+        color: var(--accent);
+        font-weight: 800;
+        text-transform: uppercase;
+    }
+
+    .pill {
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        padding: 6px 13px;
+        color: var(--accent);
+        white-space: nowrap;
+        font-size: 12px;
+    }
+
+    .layout {
+        display: grid;
+        grid-template-columns: 340px minmax(0,1fr);
+        gap: 18px;
+    }
+
+    .panel {
+        background: var(--panel);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 20px;
+        min-width: 0;
+        box-shadow: 0 12px 30px #0002;
+    }
+
+    .stack {
+        display: grid;
+        gap: 18px;
+        align-content: start;
+    }
+
+    label {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 650;
+        margin-bottom: 5px;
+    }
+
+    input,select,button {
+        font: inherit;
+        border-radius: 8px;
+        border: 1px solid var(--line);
+        color: var(--text);
+        background: #0e1729;
+        padding: 9px 12px;
+        min-width: 0;
+    }
+
+    input,select {
+        width: 100%;
+    }
+
+    button {
+        cursor: pointer;
+        font-weight: 650;
+    }
+
+    button:hover:not(:disabled) {
+        border-color: var(--accent);
+    }
+
+    button:disabled {
+        opacity: .45;
+        cursor: default;
+    }
+
+    button.primary {
+        background: var(--accent);
+        color: #08231f;
+        border-color: transparent;
+    }
+
+    .fields {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin: 12px 0;
+    }
+
+    .actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-top: 12px;
+    }
+
+    .actions button {
+        flex: 1;
+    }
+
+    .muted {
+        font-size: 12px;
+        color: var(--muted);
+    }
+
+    .error {
+        color: #ffad9c;
+        min-height: 20px;
+        font-size: 13px;
+        margin-top: 7px;
+    }
+
+    .metrics {
+        display: grid;
+        grid-template-columns: repeat(3,1fr);
+        gap: 9px;
+        margin: 0 0 20px;
+    }
+
+    .metric {
+        background: #0e1729;
+        border: 1px solid var(--line);
+        padding: 12px;
+        border-radius: 10px;
+    }
+
+    .metric strong {
+        display: block;
+        font-size: 24px;
+        color: var(--accent);
+        font-variant-numeric: tabular-nums;
+    }
+
+    .metric span {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    table {
+        border-collapse: collapse;
+        width: 100%;
+        font-size: 13px;
+    }
+
+    th,td {
+        text-align: left;
+        padding: 8px 6px;
+        border-bottom: 1px solid var(--line);
+        font-variant-numeric: tabular-nums;
+    }
+
+    th {
+        color: var(--muted);
+        font-size: 11px;
+    }
+
+    .tablewrap {
+        overflow-x: auto;
+    }
+
+    .tiny {
+        padding: 3px 9px;
+        font-size: 12px;
+    }
+
+    footer {
+        color: var(--muted);
+        font-size: 12px;
+        margin-top: 24px;
+    }
+
+    :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+    }
+
+    @media (max-width:760px) {
+        .layout {
+            grid-template-columns: 1fr;
+        }
+        header {
+            align-items: flex-start;
+        }
+        main {
+            padding: 20px 12px;
+        }
+        .panel {
+            padding: 15px;
+        }
+        .metrics {
+            gap: 5px;
+        }
+        .metric {
+            padding: 8px;
+        }
+        .metric strong {
+            font-size: 19px;
+        }
+    }
+
+    #timeline {
+        display: flex;
+        overflow-x: auto;
+        min-height: 86px;
+        padding: 8px 3px 26px;
+        align-items: stretch;
+        gap: 2px;
+    }
+
+    .segment {
+        position: relative;
+        min-width: 42px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        border-radius: 6px;
+        color: #0a1424;
+        font-weight: 800;
+        min-height: 48px;
+        transition: opacity .12s;
+    }
+
+    .segment small {
+        position: absolute;
+        left: 0;
+        bottom: -23px;
+        color: var(--muted);
+        font-weight: 500;
+    }
+
+    .segment:last-child:after {
+        content: attr(data-end);
+        position: absolute;
+        right: 0;
+        bottom: -23px;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 500;
+    }
+
+    .segment.future {
+        opacity: .24;
+    }
+
+    .segment.active {
+        outline: 2px solid white;
+        outline-offset: -2px;
+    }
+  </style>
+ </head>
+ <body>
+  <main>
+   <header>
+    <div>
+     <div class="eyebrow">
+      Interactive computer science lab
+     </div>
+     <h1>
+      ProcessLab
+     </h1>
+     <p>
+      Explore CPU scheduling, waiting times and process execution in an interactive simulator.
+     </p>
+    </div>
+    <span class="pill">
+     Offline ready
+    </span>
+   </header>
+   <div class="layout">
+    <div class="stack">
+     <section class="panel">
+      <h2>
+       01 / Configure scheduler
+      </h2>
+      <label for="algorithm">
+       Scheduling algorithm
+      </label>
+      <select id="algorithm">
+       <option value="fcfs">
+        First Come, First Served (FCFS)
+       </option>
+       <option value="sjf">
+        Shortest Job First (SJF)
+       </option>
+       <option value="rr">
+        Round Robin (RR)
+       </option>
+      </select>
+      <div hidden="" id="quantumField" style="margin-top:10px">
+       <label for="quantum">
+        Time quantum
+       </label>
+       <input id="quantum" max="30" min="1" type="number" value="2"/>
+      </div>
+      <div class="fields">
+       <div>
+        <label for="arrival">
+         Arrival time
+        </label>
+        <input id="arrival" max="100" min="0" type="number" value="0"/>
+       </div>
+       <div>
+        <label for="burst">
+         CPU burst
+        </label>
+        <input id="burst" max="30" min="1" type="number" value="4"/>
+       </div>
+      </div>
+      <div class="actions">
+       <button class="primary" id="add">
+        Add process
+       </button>
+       <button id="sample">
+        Load example
+       </button>
+      </div>
+      <div class="error" id="error" role="alert">
+      </div>
+      <div class="tablewrap">
+       <table>
+        <thead>
+         <tr>
+          <th>
+           Process
+          </th>
+          <th>
+           Arrival
+          </th>
+          <th>
+           Burst
+          </th>
+          <th>
+          </th>
+         </tr>
+        </thead>
+        <tbody id="processes">
+        </tbody>
+       </table>
+      </div>
+      <div class="actions">
+       <button class="primary" id="run">
+        Run simulation
+       </button>
+       <button id="clear">
+        Clear
+       </button>
+      </div>
+     </section>
+     <section class="panel">
+      <h2>
+       How it works
+      </h2>
+      <p id="explain">
+      </p>
+      <p class="muted" style="margin-top:12px">
+       Waiting = turnaround − burst. Turnaround = completion − arrival. SJF is non-preemptive. Ties use arrival time, then insertion order.
+      </p>
+     </section>
+    </div>
+    <div class="stack">
+     <section class="panel">
+      <h2>
+       02 / CPU timeline
+      </h2>
+      <div class="metrics">
+       <div class="metric">
+        <span>
+         Avg. waiting
+        </span>
+        <strong id="avgWait">
+         —
+        </strong>
+       </div>
+       <div class="metric">
+        <span>
+         Avg. turnaround
+        </span>
+        <strong id="avgTurn">
+         —
+        </strong>
+       </div>
+       <div class="metric">
+        <span>
+         CPU utilization
+        </span>
+        <strong id="util">
+         —
+        </strong>
+       </div>
+      </div>
+      <div aria-label="Gantt chart" id="timeline">
+      </div>
+      <div class="actions">
+       <button id="step">
+        Next time unit
+       </button>
+       <button id="play">
+        Play
+       </button>
+       <button id="restart">
+        Restart playback
+       </button>
+      </div>
+      <p aria-live="polite" id="clock" style="margin-top:12px">
+       Run a simulation to begin.
+      </p>
+     </section>
+     <section class="panel">
+      <h2>
+       03 / Process results
+      </h2>
+      <div class="tablewrap">
+       <table>
+        <thead>
+         <tr>
+          <th>
+           Process
+          </th>
+          <th>
+           Completion
+          </th>
+          <th>
+           Waiting
+          </th>
+          <th>
+           Turnaround
+          </th>
+          <th>
+           Response
+          </th>
+         </tr>
+        </thead>
+        <tbody id="results">
+        </tbody>
+       </table>
+      </div>
+      <p class="muted" style="margin-top:12px">
+       Response time is the delay before a process first receives the CPU. All times are simulation units.
+      </p>
+     </section>
+    </div>
+   </div>
+   <footer>
+    Standalone HTML / CSS / JavaScript · No external libraries or API keys.
+   </footer>
+  </main>
+  <script>
+       // ---------- Scheduler logic (independent of the web page) ----------
+    function simulate(input, algorithm, quantum = 2) {
+        if (!input.length) throw new Error('Add at least one process.');
+        if (!['fcfs', 'sjf', 'rr'].includes(algorithm)) {
+            throw new Error('Unknown scheduling algorithm.');
+        }
+        if (algorithm === 'rr' && (!Number.isInteger(quantum) || quantum < 1)) {
+            throw new Error('Time quantum must be a positive integer.');
+        }
+
+        // Copy the input so running a simulation never changes the original data.
+        const jobs = input.map(process => ({
+            ...process,
+            remaining: process.burst,
+            firstStart: null,
+            completion: null
+        }));
+        const pending = [...jobs].sort(byArrival);
+        const readyQueue = [];
+        const segments = [];
+        let time = 0;
+
+        function admitArrivals() {
+            while (pending.length && pending[0].arrival <= time) {
+                readyQueue.push(pending.shift());
+            }
+        }
+
+        function executeSegment(id, duration) {
+            segments.push({ id, start: time, end: time + duration });
+            time += duration;
+        }
+
+        while (pending.length || readyQueue.length) {
+            admitArrivals();
+
+            // Jump to the next arrival if the CPU has no work.
+            if (!readyQueue.length) {
+                executeSegment(null, pending[0].arrival - time);
+                admitArrivals();
+            }
+
+            // FCFS and RR use FIFO order; non-preemptive SJF picks the shortest job.
+            if (algorithm === 'sjf') {
+                readyQueue.sort((a, b) => a.burst - b.burst || byArrival(a, b));
+            }
+            const job = readyQueue.shift();
+            if (job.firstStart === null) job.firstStart = time;
+
+            const duration = algorithm === 'rr'
+                ? Math.min(quantum, job.remaining)
+                : job.remaining;
+            executeSegment(job.id, duration);
+            job.remaining -= duration;
+
+            // New arrivals join the queue before an unfinished RR job returns.
+            admitArrivals();
+            if (job.remaining > 0) {
+                readyQueue.push(job);
+            } else {
+                job.completion = time;
+            }
+        }
+
+        const rows = jobs.sort((a, b) => a.id - b.id).map(job => {
+            const turnaround = job.completion - job.arrival;
+            return {
+                id: job.id,
+                completion: job.completion,
+                wait: turnaround - job.burst,
+                turn: turnaround,
+                response: job.firstStart - job.arrival,
+                burst: job.burst
+            };
+        });
+        return { segments, end: time, rows };
+    }
+
+    function byArrival(a, b) {
+        return a.arrival - b.arrival || a.id - b.id;
+    }
+
+    function average(rows, property) {
+        return rows.reduce((total, row) => total + row[property], 0) / rows.length;
+    }
+
+    // ---------- Application state and user interface ----------
+    const $ = id => document.getElementById(id);
+    const colors = ['#69e1c2', '#8faaff', '#f5c77b', '#e6a1f5',
+        '#ff9f93', '#a5d977', '#83d9f7', '#d1bbff'];
+    const descriptions = {
+        fcfs: 'Runs processes in arrival order. Each process finishes before the next begins.',
+        sjf: 'Chooses the shortest burst among ready processes. Each runs to completion.',
+        rr: 'Each ready process gets a fixed time quantum. Unfinished processes return to the queue.'
+    };
+    let processes = [];
+    let nextId = 1;
+    let schedule = null;
+    let clock = 0;
+    let timer = null;
+
+    function processColor(id) {
+        return id === null ? '#76849a' : colors[(id - 1) % colors.length];
+    }
+
+    function stopPlayback() {
+        clearInterval(timer);
+        timer = null;
+        $('play').textContent = 'Play';
+    }
+
+    function updateButtons() {
+        const finished = !schedule || clock >= schedule.end;
+        $('step').disabled = finished;
+        $('play').disabled = finished;
+        $('restart').disabled = !schedule;
+    }
+
+    function clearOutput() {
+        stopPlayback();
+        schedule = null;
+        clock = 0;
+        $('timeline').replaceChildren();
+        $('results').replaceChildren();
+        for (const id of ['avgWait', 'avgTurn', 'util']) $(id).textContent = '—';
+        $('clock').textContent = 'Run a simulation to begin.';
+        updateButtons();
+    }
+
+    function showProcesses() {
+        $('processes').replaceChildren();
+        for (const process of processes) {
+            const row = document.createElement('tr');
+            row.innerHTML = `<td><span style="color:${processColor(process.id)}">●</span> P${process.id}</td>
+                <td>${process.arrival}</td><td>${process.burst}</td>
+                <td><button class="tiny" aria-label="Remove P${process.id}">×</button></td>`;
+            row.querySelector('button').onclick = () => {
+                processes = processes.filter(job => job.id !== process.id);
+                clearOutput();
+                showProcesses();
+            };
+            $('processes').append(row);
+        }
+        $('run').disabled = processes.length === 0;
+    }
+
+    function addProcess() {
+        const arrival = Number($('arrival').value);
+        const burst = Number($('burst').value);
+        if (!$('arrival').value || !$('burst').value || !Number.isInteger(arrival) ||
+            !Number.isInteger(burst) || arrival < 0 || arrival > 100 ||
+            burst < 1 || burst > 30 || processes.length >= 12) {
+            $('error').textContent = 'Use arrival 0–100, burst 1–30, and at most 12 processes.';
+            return;
+        }
+        $('error').textContent = '';
+        processes.push({ id: nextId++, arrival, burst });
+        clearOutput();
+        showProcesses();
+    }
+
+    function loadExample() {
+        processes = [
+            { id: 1, arrival: 0, burst: 5 },
+            { id: 2, arrival: 1, burst: 3 },
+            { id: 3, arrival: 2, burst: 8 },
+            { id: 4, arrival: 4, burst: 2 }
+        ];
+        nextId = 5;
+        $('error').textContent = '';
+        clearOutput();
+        showProcesses();
+    }
+
+    function renderResults() {
+        const { rows, end, segments } = schedule;
+        $('avgWait').textContent = average(rows, 'wait').toFixed(2);
+        $('avgTurn').textContent = average(rows, 'turn').toFixed(2);
+        const busyTime = rows.reduce((total, job) => total + job.burst, 0);
+        $('util').textContent = (100 * busyTime / end).toFixed(1) + '%';
+        $('results').innerHTML = rows.map(job => `<tr><td>P${job.id}</td>
+            <td>${job.completion}</td><td>${job.wait}</td><td>${job.turn}</td>
+            <td>${job.response}</td></tr>`).join('');
+        $('timeline').replaceChildren();
+        for (const segment of segments) {
+            const element = document.createElement('div');
+            element.className = 'segment';
+            element.style.background = processColor(segment.id);
+            const duration = segment.end - segment.start;
+            element.style.flex = `${duration} 0 ${Math.max(42, duration * 17)}px`;
+            element.dataset.end = segment.end;
+            element.textContent = segment.id === null ? 'Idle' : 'P' + segment.id;
+            const tick = document.createElement('small');
+            tick.textContent = segment.start;
+            element.append(tick);
+            $('timeline').append(element);
+        }
+    }
+
+    function runSimulation() {
+        if (!processes.length) return;
+        try {
+            const algorithm = $('algorithm').value;
+            const quantum = Number($('quantum').value);
+            if (algorithm === 'rr' && (!Number.isInteger(quantum) || quantum < 1 || quantum > 30)) {
+                throw new Error('Enter a time quantum from 1 to 30.');
+            }
+            const result = simulate(processes, algorithm, quantum);
+            stopPlayback();
+            $('error').textContent = '';
+            schedule = result;
+            clock = schedule.end;
+            renderResults();
+            drawPlayback();
+        } catch (error) {
+            $('error').textContent = error.message;
+        }
+    }
+
+    function drawPlayback() {
+        if (!schedule) return;
+        const active = schedule.segments.find(segment => segment.start <= clock && clock < segment.end);
+        Array.from($('timeline').children).forEach((element, index) => {
+            const segment = schedule.segments[index];
+            element.classList.toggle('future', segment.start > clock);
+            element.classList.toggle('active', segment === active);
+        });
+        const status = !active ? 'Simulation complete' : active.id === null ? 'CPU idle' : `P${active.id} running`;
+        $('clock').textContent = `Time ${clock} · ${status}`;
+        updateButtons();
+    }
+
+    function stepPlayback() {
+        if (!schedule || clock >= schedule.end) {
+            stopPlayback();
+            return;
+        }
+        clock++;
+        drawPlayback();
+        if (clock >= schedule.end) stopPlayback();
+    }
+
+    // ---------- Button and input events ----------
+    $('algorithm').onchange = () => {
+        const algorithm = $('algorithm').value;
+        $('quantumField').hidden = algorithm !== 'rr';
+        $('explain').textContent = descriptions[algorithm];
+        clearOutput();
+    };
+    $('quantum').onchange = clearOutput;
+    $('add').onclick = addProcess;
+    $('sample').onclick = loadExample;
+    $('clear').onclick = () => {
+        processes = [];
+        nextId = 1;
+        $('error').textContent = '';
+        clearOutput();
+        showProcesses();
+    };
+    $('run').onclick = runSimulation;
+    $('step').onclick = () => { stopPlayback(); stepPlayback(); };
+    $('restart').onclick = () => { stopPlayback(); clock = 0; drawPlayback(); };
+    $('play').onclick = () => {
+        if (timer !== null) { stopPlayback(); return; }
+        if (!schedule || clock >= schedule.end) return;
+        $('play').textContent = 'Pause';
+        timer = setInterval(stepPlayback, 450);
+    };
+
+    $('explain').textContent = descriptions.fcfs;
+    loadExample();
+    runSimulation();
+  </script>
+ </body>
+</html>
